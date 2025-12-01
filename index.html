@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Real Training – Payment Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-dark: #050608;
+      --bg-card: #111319;
+      --accent: #f5a623;
+      --accent-soft: rgba(245,166,35,0.12);
+      --text-main: #f5f7fb;
+      --text-muted: #a4a7b3;
+      --border-subtle: #242837;
+      --danger: #ff4e4e;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --shadow-soft: 0 18px 40px rgba(0,0,0,0.5);
+      --font-main: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",
+                   Roboto,"Helvetica Neue",Arial,sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: radial-gradient(circle at top, #20263a 0, #050608 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 960px;
+      background: linear-gradient(145deg, #0a0c12, #050608);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      border: 1px solid #222737;
+      padding: 24px;
+    }
+
+    @media (min-width: 768px) {
+      .page {
+        padding: 32px 40px 36px;
+      }
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-soft);
+      background: rgba(9, 11, 18, 0.8);
+      color: var(--accent);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(245,166,35,0.9);
+    }
+
+    .title-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title-row h1 {
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    @media (min-width: 768px) {
+      .title-row h1 {
+        font-size: 30px;
+      }
+    }
+
+    .title-row p {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 580px;
+    }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .plans-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .plan-card {
+      position: relative;
+      background: radial-gradient(circle at top left, #1a2033 0, #10121b 48%, #050608 100%);
+      border-radius: var(--radius-lg);
+      padding: 18px 18px 16px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .plan-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(245,166,35,0.15), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.18s ease-out;
+      pointer-events: none;
+    }
+
+    .plan-card:hover::before {
+      opacity: 1;
+    }
+
+    .plan-label {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    .plan-name {
+      font-size: 17px;
+      font-weight: 600;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .plan-name strong {
+      font-size: 20px;
+      color: var(--accent);
+    }
+
+    .plan-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      min-height: 44px;
+    }
+
+    .plan-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #262c3d;
+      background: rgba(10, 12, 18, 0.9);
+    }
+
+    .pill--highlight {
+      border-color: rgba(245,166,35,0.6);
+      background: rgba(245,166,35,0.1);
+      color: var(--accent);
+    }
+
+    .btn {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.12s ease-out, box-shadow 0.12s ease-out,
+                  background 0.12s ease-out, color 0.12s ease-out;
+      background: linear-gradient(135deg, var(--accent), #ffd27b);
+      color: #1a1304;
+      box-shadow: 0 10px 25px rgba(245,166,35,0.45);
+    }
+
+    .btn span {
+      font-size: 16px;
+      line-height: 0;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(245,166,35,0.6);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 20px rgba(245,166,35,0.35);
+    }
+
+    .btn--secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(245,166,35,0.5);
+      box-shadow: none;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid #252a3a;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .footer strong {
+      color: #d1d4df;
+    }
+
+    .footer span.danger {
+      color: var(--danger);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Real Training • Secure Checkout
+      </div>
+
+      <div class="title-row">
+        <h1>Choose Your Real Training Enrollment Option</h1>
+        <p>
+          Lock in your spot with the commitment level that fits you best.
+          All payments are processed through approved providers (FastPayDirect &amp; CopeCart).
+        </p>
+      </div>
+    </header>
+
+    <section class="plans-grid" aria-label="Payment options">
+      <!-- $5,000 PIF -->
+      <article class="plan-card">
+        <div class="plan-label">Most committed</div>
+        <div class="plan-name">
+          <span>Real Training <strong>$5,000</strong> Single Pay PIF</span>
+        </div>
+        <p class="plan-desc">
+          One-and-done payment. Maximize your upside, keep it simple, and get fully locked into the training.
+        </p>
+        <div class="plan-meta">
+          <span class="pill pill--highlight">FastPayDirect</span>
+          <span class="pill">Best for: “All-in” action takers</span>
+        </div>
+        <div class="btn-row">
+          <a
+            class="btn"
+            href="https://link.fastpaydirect.com/payment-link/6848a2210a57412f4e526839"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Complete $5,000 Payment <span>↗</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- $2,500 Split Pay -->
+      <article class="plan-card">
+        <div class="plan-label">Split option</div>
+        <div class="plan-name">
+          <span>Real Training <strong>$2,500</strong> Split Pay</span>
+        </div>
+        <p class="plan-desc">
+          Break the commitment into two manageable payments while still locking in full Real Training access.
+        </p>
+        <div class="plan-meta">
+          <span class="pill pill--highlight">FastPayDirect</span>
+          <span class="pill">Best for: Cash-flow flexibility</span>
+        </div>
+        <div class="btn-row">
+          <a
+            class="btn"
+            href="https://link.fastpaydirect.com/payment-link/6848a8220a574101cd526865"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Start $2,500 Split Pay <span>↗</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- $5,000 Klarna / PayPal -->
+      <article class="plan-card">
+        <div class="plan-label">Financing</div>
+        <div class="plan-name">
+          <span>Real Training <strong>$5,000</strong> Klarna / PayPal</span>
+        </div>
+        <p class="plan-desc">
+          Use Klarna or PayPal through CopeCart to structure payments over time while still committing at the $5K level.
+        </p>
+        <div class="plan-meta">
+          <span class="pill pill--highlight">CopeCart • Klarna / PayPal</span>
+          <span class="pill">Best for: Financing the full tuition</span>
+        </div>
+        <div class="btn-row">
+          <a
+            class="btn"
+            href="https://copecart.com/us/products/26af4d58/checkout"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Check Out with Klarna / PayPal <span>↗</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- $1,500 Klarna / PayPal -->
+      <article class="plan-card">
+        <div class="plan-label">Training only</div>
+        <div class="plan-name">
+          <span>Real Training <strong>$1,500</strong> Klarna / PayPal</span>
+        </div>
+        <p class="plan-desc">
+          Access the core Real Training curriculum at the lower $1,500 level via Klarna or PayPal on CopeCart.
+        </p>
+        <div class="plan-meta">
+          <span class="pill pill--highlight">CopeCart • Klarna / PayPal</span>
+          <span class="pill">Best for: Lower commitment entry</span>
+        </div>
+        <div class="btn-row">
+          <a
+            class="btn"
+            href="https://copecart.com/us/products/0b9b8ff1/checkout"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Check Out $1,500 Option <span>↗</span>
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <div><strong>Note:</strong> All payments are processed securely by the providers above. Real Training does not store your card data on this page.</div>
+      <div><span class="danger">If you close this window before completing checkout, your spot is not guaranteed.</span> Finish the payment step fully to secure your place.</div>
+    </footer>
+  </main>
+</body>
+</html>
